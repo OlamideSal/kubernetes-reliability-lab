@@ -1,0 +1,14 @@
+groups:
+- name: demo-slo
+  rules:
+  - alert: DemoFastErrorBudgetBurn
+    expr: |
+      (sum(rate(demo_requests_total{status="503"}[5m])) / sum(rate(demo_requests_total[5m])) > 0.0144)
+      and
+      (sum(rate(demo_requests_total{status="503"}[1h])) / sum(rate(demo_requests_total[1h])) > 0.0144)
+    for: 2m
+    labels:
+      severity: page
+    annotations:
+      summary: "Demo service is consuming its 99.9% availability budget rapidly"
+      description: "Check request volume, aggregate error rates and recent rollouts."
